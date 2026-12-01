@@ -368,6 +368,21 @@ tfoot .total-val{font-weight:600;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.calendar-date{min-height:85px;padding:7px 1px;border-radius:8px;gap:4px}.calendar-date .date-number{font-size:13px}.calendar-date .calendar-hours{font-size:11px}.calendar-date small{font-size:9px}.calendar-weekdays,.month-calendar{gap:3px}.record-view-bar label{margin-left:0}.record-view-bar select{max-width:140px}.date-editor form{padding:16px}}
 @media print{.record-view-bar,#record-calendar,.date-editor{display:none!important}#record-table-section[hidden]{display:block!important}}
 
+.pay-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px;font-variant-numeric:tabular-nums}
+.pay-compare>div{background:#f3f6f3;border:1px solid #dce4df;border-radius:10px;padding:10px;min-width:0}
+.pay-compare .inclusive{background:#e4f1e8;border-color:#adcfb9}
+.pay-compare dt{font-size:12px;color:#44574a}.pay-compare dd{margin:3px 0 0;font-size:17px;font-weight:700;color:#203a31;overflow-wrap:anywhere}
+.pay-subtext,.pay-guide p{font-size:12px;line-height:1.65;color:#526459}.pay-guide{margin:8px 0 14px}
+.pay-guide summary,.pay-weeks summary{cursor:pointer;font-weight:600;padding:10px 0}.pay-guide a{color:#245940}.pay-weeks{margin-top:10px;border-top:1px solid #dce4df;font-size:13px}
+.pay-week{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid #e4eae5}
+.pay-week small{display:block;color:#526459;font-size:12px}.pay-week .btn{min-height:44px}
+.pay-week-config{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.pay-week-config select,.holiday-input{font:inherit;font-size:16px;min-height:44px;padding:7px;border:1px solid #c4d0c8;border-radius:8px;background:white;color:#203a31;max-width:100%}
+#holiday-editor{margin:auto}#holiday-editor label:not(.check-line){display:grid;gap:4px;margin:10px 0;font-size:13px}.check-line{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:13px}
+#holiday-editor .editor-actions{padding-bottom:4px}.pay-week-status{margin-top:6px}.pay-total-wrap{margin-top:12px}
+#holiday-editor label:not(.check-line){grid-template-columns:minmax(0,1fr)}#holiday-editor .holiday-input{min-width:0;width:100%}#holiday-fields{min-inline-size:0}
+@media(max-width:600px){.pay-compare{grid-template-columns:1fr;gap:4px}.pay-compare>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 10px}.pay-compare dd{font-size:16px;margin:0}.pay-week{column-gap:6px}}
+@media print{.pay-guide,.pay-weeks,#holiday-editor{display:none!important}.pay-compare{grid-template-columns:repeat(3,minmax(0,1fr));margin:6pt 0}.pay-compare>div{border:1px solid #aaa}.pay-card{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -582,25 +597,31 @@ tfoot .total-val{font-weight:600;font-variant-numeric:tabular-nums}
     </div>
 
     <div class="note-box">
-      <strong>📌 안내</strong> &nbsp;정산기간은 <strong>매월 6일 ~ 다음달 5일</strong>이며, 다음달 5일이 임금 지급일이에요. 주휴수당은 근무자별로 설정되며 <strong>근무자 관리</strong> 탭이나 아래 카드에서 바꿀 수 있어요.
+      <strong>급여 비교</strong> · 매월 6일~다음 달 5일 기준입니다. 기존 급여에 주휴수당을 더한 금액이 ‘주휴 포함 급여’이고, 두 금액의 차액이 추가 주휴수당입니다.
     </div>
 
     <div class="payroll-controls">
       <div class="ctl-group">
         <label>기본 시급</label>
-        <input type="number" id="base-wage" value="10320" min="0" step="10" oninput="updatePayroll()">
+        <input type="number" id="base-wage" aria-label="기본 시급" value="10320" min="0" step="1" oninput="if(this.valueAsNumber<0)this.value='';updatePayroll()">
         <span class="ctl-info">원/시간</span>
       </div>
       <div style="flex:1"></div>
       <span class="ctl-info">주휴수당은 근무자별 개별 설정</span>
     </div>
 
+    <details class="pay-guide"><summary>주휴수당은 어떻게 계산하나요?</summary>
+      <p>직원별 주휴 귀속 요일(기본 일요일)을 기준으로, 주말을 포함한 7일을 한 주로 묶습니다. 5일·6일 경계에 걸쳐도 주휴수당은 귀속일이 속한 정산에 한 번만 더합니다. 기본급은 실제 근무일 정산에 남습니다.</p>
+      <p><strong>기록 기준 예상:</strong> 달력에 기록된 시간으로 소정근로시간을 대신 추정합니다(하루 최대 8시간, 주 최대 40시간). 최근 4주 중 기록 있는 주의 평균이 15시간 이상이면, 주 5일 통상근무·개근을 가정해 평균시간 ÷ 5 × 시급을 적용합니다. 빠진 주를 0시간이나 입사일로 단정하지 않습니다. 기록이 4주 미만이면 잠정 비교값이며, 기록이 전혀 없는 주는 자동 합산하지 않습니다.</p>
+      <p><strong>계약 기준:</strong> ‘주별 내역 → 확인·수정’에서 실제 산정기간의 소정근로시간, 같은 기간 통상근로자의 소정근로일수, 개근·재직 여부를 반영하세요. 단시간근로자 기준이며 세전·주별 원 단위 반올림입니다. 이전 정산월을 열어도 현재 설정 시급과 이 산식으로 비교합니다. 기존 근무 기록이나 이미 내려받은 급여 파일은 변경되지 않습니다. <a href="https://1350.moel.go.kr/home/hp/data/faqView.do?faq_idx=1000000822" target="_blank" rel="noopener noreferrer">고용노동부 기준 보기</a></p>
+    </details>
     <div class="payroll-cards" id="pay-cards"></div>
 
     <div class="payroll-total">
-      <span class="lbl">총 지급액 합계</span>
+      <span class="lbl">전체 직원 · 주휴 포함 예상 급여</span>
       <span class="amt" id="grand-total">0원</span>
     </div>
+    <div class="pay-subtext pay-total-wrap" id="grand-compare"></div>
   </div>
 </main>
 
@@ -615,6 +636,19 @@ tfoot .total-val{font-weight:600;font-variant-numeric:tabular-nums}
     <div class="editor-actions"><button type="button" class="btn" onclick="closeDateEditor()">취소</button><button type="submit" class="btn btn-pri">저장</button></div>
   </form>
 </dialog>
+<dialog id="holiday-editor" class="date-editor" aria-labelledby="holiday-title"><form id="holiday-form" onsubmit="event.preventDefault();saveHolidayReview()">
+  <div class="editor-head"><h3 id="holiday-title">주휴수당 확인</h3><button class="btn" type="button" onclick="closeHolidayEditor()">닫기</button></div>
+  <p class="editor-period" id="holiday-week-label"></p>
+  <label>이 주의 계산 방식<select class="holiday-input" id="holiday-mode" onchange="syncHolidayForm()"><option value="auto">근무 기록으로 예상</option><option value="contract">계약시간과 개근 확인 후 계산</option><option value="exclude">지급 요건 미충족 확인 · 이번 주 제외</option></select></label>
+  <fieldset id="holiday-fields" style="border:0;margin:0;padding:0" hidden disabled>
+    <label>산정기간 일수 (4주 = 28일)<input class="holiday-input" id="holiday-span" type="number" inputmode="numeric" min="7" max="28" step="1" required></label>
+    <label>이 기간 직원의 약정 근로시간 합계<input class="holiday-input" id="holiday-hours" type="number" inputmode="decimal" min="0" max="160" step="any" placeholder="예: 주 20시간 × 4주 = 80" required></label>
+    <label>같은 기간 통상근로자의 소정근로일수<input class="holiday-input" id="holiday-days" type="number" inputmode="numeric" min="1" max="28" step="1" placeholder="예: 주 5일 × 4주 = 20" required></label>
+    <label class="check-line"><input id="holiday-attended" type="checkbox" required>이 주의 소정근로일 개근과 1주간 재직을 확인했습니다.</label>
+  </fieldset>
+  <p class="pay-subtext" id="holiday-preview" aria-live="polite"></p>
+  <div class="editor-actions"><button class="btn" type="button" onclick="closeHolidayEditor()">취소</button><button class="btn btn-pri" type="submit">이 주에 적용</button></div>
+</form></dialog>
 <div id="ghost"></div>
 
 <script>
@@ -687,7 +721,7 @@ function renderRoster(){
 
 function setName(id,val){const w=getWorker(id);if(w){w.name=val;refreshAll(false)}}
 function setColor(id,val){const w=getWorker(id);if(w){w.color=val;refreshAll()}}
-function setWage(id,val){const w=getWorker(id);if(w){w.wage=val;updatePayroll()}}
+function setWage(id,val){const w=getWorker(id);if(w){if(val!==''&&(!Number.isFinite(Number(val))||Number(val)<0)){if(document.activeElement?.type==='number')document.activeElement.value=w.wage;return}w.wage=val;updatePayroll()}}
 function setAllowance(id,checked){const w=getWorker(id);if(w){w.allowance=checked;updatePayroll()}}
 
 function addWorker(){
@@ -1229,22 +1263,86 @@ function updateSummary(){
   if(document.getElementById('page-payroll').style.display!=='none')updatePayroll();
 }
 
-function getPeriodHours(wid){
-  const periodRows=getPeriodRows(curYear,curMonth);
-  let h1=0,h2=0;
+function getPeriodHours(wid,y=curYear,m=curMonth){
+  const periodRows=getPeriodRows(y,m);
+  let h1=0,h2=0,days=0,bad=0;
   periodRows.forEach(r=>{
-    const v=parseShift(getShiftArr(r.srcY,r.srcM,wid)[r.srcIdx].shift);
-    if(!isNaN(v)){
-      if(r.srcM===curMonth&&r.srcY===curYear)h1+=v;else h2+=v;
-    }
+    const raw=readCalendarShift(r.srcY,r.srcM,r.date,wid);
+    if(!raw.trim())return;
+    const v=parseShift(raw);
+    if(!Number.isFinite(v)){bad++;return}
+    days++;
+    if(r.srcM===m&&r.srcY===y)h1+=v;else h2+=v;
   });
-  return{h1,h2,total:h1+h2,periodDays:periodRows.length};
+  return{h1,h2,total:h1+h2,periodDays:periodRows.length,days,bad};
 }
-function calcAllowance(totalHours,wage,periodDays){
-  const weeks=periodDays/7;
-  const avgWeek=totalHours/weeks;
-  if(avgWeek<15)return 0;
-  return Math.round((Math.min(avgWeek,40)/40)*8*wage*weeks);
+
+// Civil dates, not wall-clock instants. Each holiday belongs to exactly one 6th–5th period.
+const PAY_DAY=86400000;
+const payDateKey=t=>new Date(t).toISOString().slice(0,10);
+const payShort=t=>{const d=new Date(t);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()};
+const payHoursLabel=h=>Number(h.toFixed(3)).toLocaleString('ko-KR',{maximumFractionDigits:3});
+const payDow=w=>w.holidayDay??0;
+function weekOfRecords(w,end){
+  let hours=0,regular=0,days=0,bad=0;
+  for(let i=6;i>=0;i--){
+    const d=new Date(end-i*PAY_DAY);
+    const raw=readCalendarShift(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),w.id);
+    if(!raw.trim())continue;
+    const h=parseShift(raw);
+    if(!Number.isFinite(h)){bad++;continue}
+    days++;hours+=h;regular+=Math.min(8,h);
+  }
+  return {hours,regular:Math.min(40,regular),days,bad};
+}
+function validPayReview(check){
+  if(!check||typeof check!=='object'||Array.isArray(check))return false;
+  if(check.mode==='exclude')return true;
+  return check.mode==='contract'&&check.attended===true&&
+    Number.isInteger(check.span)&&check.span>=7&&check.span<=28&&
+    Number.isInteger(check.normal)&&check.normal>=1&&check.normal<=check.span&&
+    Number.isFinite(check.scheduled)&&check.scheduled>=0&&check.scheduled<=160&&
+    check.scheduled<=8*check.normal;
+}
+function reviewAward(check){
+  const avg=check.scheduled*7/check.span;
+  return {avg,paid:avg+1e-9>=15?check.scheduled/check.normal:0};
+}
+function employeePay(w,y,m){
+  const ph=getPeriodHours(w.id,y,m);
+  const rawWage=(w.wage==null||w.wage==='')?document.getElementById('base-wage').value:w.wage;
+  const wage=Number(rawWage)>0&&Number.isFinite(Number(rawWage))?Number(rawWage):0;
+  const basic=Math.round(ph.total*wage);
+  const start=Date.UTC(y,m,6),last=Date.UTC(y,m+1,5);
+  const first=start+((payDow(w)-new Date(start).getUTCDay()+7)%7)*PAY_DAY;
+  const cache=new Map(),weeks=[];
+  const read=end=>{if(!cache.has(end))cache.set(end,weekOfRecords(w,end));return cache.get(end)};
+  for(let end=first;end<=last;end+=7*PAY_DAY){
+    const key=payDateKey(end),current=read(end),check=w.holidayChecks?.[key];
+    const history=Array.from({length:4},(_,i)=>read(end-i*7*PAY_DAY));
+    const observed=history.filter(rec=>rec.days>0);
+    let avg=observed.length?observed.reduce((s,r)=>s+r.regular,0)/observed.length:0;
+    let paid=0,mode='empty',status='이 주 근무 기록 없음';
+    if(!w.allowance){mode='off';status='직원 설정 미적용'}
+    else if(check?.mode==='exclude'){mode='excluded';status='이번 주 제외 확인'}
+    else if(check?.mode==='contract'){
+      ({avg,paid}=reviewAward(check));mode='contract';status=paid?'계약·개근 확인':'계약 평균 15시간 미만';
+    }else if(history.some(r=>r.bad)&&(current.days||current.bad)){
+      mode='invalid';status='근무시간 오류 · 주휴 미산정';
+    }else if(current.days){
+      mode='estimate';paid=avg+1e-9>=15?avg/5:0;
+      status='예상 · 기록 '+observed.length+'/4주'+(paid?' · 개근 가정':' · 평균 15시간 미만');
+    }
+    weeks.push({key,end,start:end-6*PAY_DAY,current,avg,paid,mode,status,amount:Math.round(paid*wage)});
+  }
+  const allowance=weeks.reduce((sum,r)=>sum+r.amount,0);
+  const notes=[];
+  if(ph.bad)notes.push('정산기간 근무시간 오류 '+ph.bad+'건 제외');
+  if(weeks.some(r=>r.mode==='invalid'))notes.push('오류가 있는 주휴 미산정');
+  if(!wage)notes.push('시급 확인 필요');
+  const state=!w.allowance?'주휴 미적용':weeks.some(r=>r.mode==='estimate')?'기록 기준 예상 포함':
+    weeks.some(r=>r.mode==='contract'||r.mode==='excluded')?'주별 확인값 반영':'주휴 기록 없음';
+  return {w,ph,wage,basic,allowance,sum:basic+allowance,days:ph.days,weeks,status:[state,...notes].join(' · ')};
 }
 
 function clearSheet(){
@@ -1311,28 +1409,28 @@ function renderPayCards(){
         '<div class="pay-field"><label id="lbl-cur-'+w.id+'">이번달 6일~말일</label><div class="val" id="auto-'+w.id+'">0 시간</div></div>'+
         '<div class="pay-field"><label id="lbl-next-'+w.id+'">다음달 1~5일</label><div class="val" id="next-'+w.id+'">0 시간</div></div>'+
         '<div class="pay-field"><label>총 근무시간</label><div class="val" id="tot-'+w.id+'">0 시간</div></div>'+
-        '<div class="pay-field"><label>적용 시급</label><input type="number" placeholder="기본" value="'+w.wage+'" min="0" step="10" oninput="setWage(\''+w.id+'\',this.value)"></div>'+
+        '<div class="pay-field"><label for="pay-rate-'+w.id+'">적용 시급</label><input id="pay-rate-'+w.id+'" type="number" placeholder="기본" value="'+w.wage+'" min="0" step="1" oninput="setWage(\''+w.id+'\',this.value)"></div>'+
       '</div>'+
       '<div style="margin-top:12px"><label class="ctl-toggle"><input type="checkbox" '+(w.allowance?'checked':'')+
         ' onchange="setAllowance(\''+w.id+'\',this.checked);renderRoster()"> 주휴수당 적용</label></div>'+
-      '<div class="pay-result"><div><div class="label">지급액</div>'+
-        '<div class="pay-breakdown" id="bd-'+w.id+'"></div></div>'+
-        '<div class="amount" id="amt-'+w.id+'">0원</div></div></div>';
+      '<dl class="pay-compare"><div><dt>기존 급여</dt><dd id="basic-'+w.id+'">0원</dd></div>'+
+        '<div class="inclusive"><dt>주휴 포함 급여</dt><dd id="amt-'+w.id+'">0원</dd></div>'+
+        '<div><dt>차액 · 추가 주휴수당</dt><dd id="diff-'+w.id+'">0원</dd></div></dl>'+
+      '<p class="pay-subtext" id="bd-'+w.id+'"></p>'+
+      '<details class="pay-weeks"><summary>주별 근무시간 · 주휴 내역</summary>'+
+      '<label class="pay-week-config">주휴 귀속 요일 <select data-weekday="'+w.id+'" onchange="changeHolidayDay(this)">'+
+      DAYS.map((day,i)=>'<option value="'+i+'"'+(payDow(w)===i?' selected':'')+'>'+day+'요일</option>').join('')+
+      '</select></label><div id="weeks-'+w.id+'"></div></details></div>';
   });
   c.innerHTML=html;
 }
 
 function updatePayroll(){
-  if(!roster.length){document.getElementById('grand-total').textContent='0원';return}
-  const baseWage=parseFloat(document.getElementById('base-wage').value)||0;
   const next=getNextMonth(curYear,curMonth);
-  let grand=0;
+  let grand=0,baseSum=0,diff=0,checkInputs=false;
   roster.forEach(w=>{
-    const ph=getPeriodHours(w.id);
-    const wage=parseFloat(w.wage)||baseWage;
-    const basic=Math.round(ph.total*wage);
-    const allowance=w.allowance?calcAllowance(ph.total,wage,ph.periodDays):0;
-    const sum=basic+allowance;
+    const {ph,wage,basic,allowance,sum,weeks,status}=employeePay(w,curYear,curMonth);
+    if(ph.bad||(!wage&&ph.days)||weeks.some(r=>r.mode==='invalid'))checkInputs=true;
     const set=(id,txt)=>{const e=document.getElementById(id);if(e)e.textContent=txt};
     set('lbl-cur-'+w.id,MONTHS[curMonth]+' 6일~말일');
     set('lbl-next-'+w.id,MONTHS[next.m]+' 1~5일');
@@ -1340,16 +1438,82 @@ function updatePayroll(){
     set('next-'+w.id,ph.h2.toFixed(1)+' 시간');
     set('tot-'+w.id,ph.total.toFixed(1)+' 시간');
     set('amt-'+w.id,fmt(sum)+'원');
-    const bd=document.getElementById('bd-'+w.id);
-    if(bd){
-      let s='<span>기본급 '+fmt(basic)+'원</span>';
-      if(allowance>0)s+='<span>주휴수당 '+fmt(allowance)+'원</span>';
-      bd.innerHTML=s;
-    }
-    grand+=sum;
+    set('basic-'+w.id,fmt(basic)+'원');
+    set('diff-'+w.id,(allowance?'+':'')+fmt(allowance)+'원');
+    set('bd-'+w.id,'세전 비교 · '+status);
+    const box=document.getElementById('weeks-'+w.id);
+    if(box)box.innerHTML=weeks.map(r=>'<div class="pay-week"><div><strong>'+payShort(r.start)+' – '+payShort(r.end)+'</strong>'+
+      '<small>실근무 '+payHoursLabel(r.current.hours)+'시간'+(r.current.bad?' · 입력 오류':'')+
+      ' / 주휴 '+payHoursLabel(r.paid)+'시간</small><small>'+r.status+
+      ((r.mode==='estimate'||r.mode==='contract')?' · 주 평균 '+payHoursLabel(r.avg)+'시간':'')+
+      '</small></div><div><strong>'+(r.amount?'+':'')+fmt(r.amount)+'원</strong>'+
+      (w.allowance?'<br><button type="button" class="btn btn-sm" data-review-worker="'+w.id+'" data-week="'+r.key+'" onclick="openHolidayEditor(this)">확인·수정</button>':'')+'</div></div>').join('');
+    grand+=sum;baseSum+=basic;diff+=allowance;
   });
   document.getElementById('grand-total').textContent=fmt(grand)+'원';
+  document.getElementById('grand-compare').textContent='기존 급여 '+fmt(baseSum)+'원 · 차액 '+(diff?'+':'')+fmt(diff)+'원'+(checkInputs?' · 입력 오류 또는 시급 누락으로 일부 금액 미산정':'');
 }
+
+function changeHolidayDay(select){
+  const w=getWorker(select.dataset.weekday),day=Number(select.value);
+  if(!w||!Number.isInteger(day)||day<0||day>6)return;
+  if(Object.keys(w.holidayChecks||{}).length){
+    select.value=String(payDow(w));notifyUser('확인한 주가 있어 귀속 요일을 바꿀 수 없어요. 해당 주를 기록 기준 예상으로 되돌려 주세요.');return;
+  }
+  if(day!==payDow(w)&&!confirm('이 직원의 모든 정산월에서 주휴 귀속 요일을 변경할까요?')){select.value=String(payDow(w));return}
+  w.holidayDay=day;updatePayroll();persistLocal();
+}
+let holidayEdit=null;
+function openHolidayEditor(button){
+  const w=getWorker(button.dataset.reviewWorker);
+  if(!w?.allowance)return;
+  const r=employeePay(w,curYear,curMonth).weeks.find(row=>row.key===button.dataset.week);
+  if(!r)return;
+  holidayEdit={id:w.id,key:r.key};
+  const field=id=>document.getElementById('holiday-'+id),old=w.holidayChecks?.[r.key];
+  field('week-label').textContent=w.name+' · '+r.key+' 귀속 ('+payShort(r.start)+'–'+payShort(r.end)+') · 실근무 '+payHoursLabel(r.current.hours)+'시간';
+  field('mode').value=old?.mode||'auto';field('span').value=old?.span??28;
+  field('hours').value=old?.scheduled??'';field('days').value=old?.normal??'';
+  field('attended').checked=old?.attended===true;
+  syncHolidayForm();field('editor').showModal();
+}
+function holidayDraft(){
+  const el=id=>document.getElementById('holiday-'+id);
+  return {mode:el('mode').value,span:el('span').valueAsNumber,scheduled:el('hours').valueAsNumber,
+    normal:el('days').valueAsNumber,attended:el('attended').checked};
+}
+function syncHolidayForm(){
+  const d=holidayDraft(),byContract=d.mode==='contract',fields=document.getElementById('holiday-fields');
+  fields.hidden=!byContract;fields.disabled=!byContract;
+  const msg=document.getElementById('holiday-preview');
+  if(!byContract){msg.textContent=d.mode==='exclude'?'이 주의 추가 주휴수당을 0원으로 비교합니다.':'확인값 없이 달력 기록 기준 예상액을 사용합니다.';return}
+  if(!validPayReview({...d,attended:true})){msg.textContent='4주 미만 재직했다면 실제 기간을 입력하세요. 연장근로는 약정시간에서 제외합니다.';return}
+  const a=reviewAward(d);
+  msg.textContent='주 평균 '+payHoursLabel(a.avg)+'시간 · 유급 주휴 '+payHoursLabel(a.paid)+'시간'+(a.avg<15?' (15시간 미만)':'')+' × 적용 시급';
+}
+function closeHolidayEditor(){
+  document.getElementById('holiday-editor').close();
+}
+function saveHolidayReview(){
+  if(!holidayEdit)return;
+  const w=getWorker(holidayEdit.id),key=holidayEdit.key,d=holidayDraft();
+  if(!w?.allowance)return;
+  if(d.mode==='auto'){
+    if(w.holidayChecks){delete w.holidayChecks[key];if(!Object.keys(w.holidayChecks).length)delete w.holidayChecks}
+  }else{
+    const check=d.mode==='exclude'?{mode:'exclude'}:d;
+    if(!validPayReview(check)){
+      document.getElementById('holiday-preview').textContent='산정기간·근로일수·약정시간 또는 개근 확인을 확인해 주세요. 1일 환산 시간은 8시간 이하여야 합니다.';return;
+    }
+    (w.holidayChecks||(w.holidayChecks={}))[key]=check;
+  }
+  closeHolidayEditor();updatePayroll();persistLocal();notifyUser('이 주의 급여 비교에 반영했어요.');
+}
+document.getElementById('holiday-fields').addEventListener('input',syncHolidayForm);
+document.getElementById('holiday-editor').addEventListener('close',()=>{
+  if(holidayEdit)document.querySelector('[data-review-worker="'+holidayEdit.id+'"][data-week="'+holidayEdit.key+'"]')?.focus();
+  holidayEdit=null;
+});
 
 /* ============ Excel ============ */
 function downloadExcel(){
@@ -1430,30 +1594,31 @@ function downloadExcel(){
   XLSX.utils.book_append_sheet(wb,ws,'근무기록');
 
   // 시트3: 임금계산서
-  const baseWage=parseFloat(document.getElementById('base-wage').value)||10320;
+  const baseWage=Number(document.getElementById('base-wage').value)||0;
   const alwNames=roster.filter(w=>w.allowance).map(w=>w.name);
   const pd=[
     ['Cafe Dennis 임금 계산서 - '+monthLabel+' 정산'],
     ['정산기간: '+periodLabel],
     ['지급일: '+next.y+'년 '+MONTHS[next.m]+' 5일 / 기본시급: '+fmt(baseWage)+'원 / 주휴수당 적용: '+(alwNames.length?alwNames.join(', '):'없음')],
     [],
-    ['직원',MONTHS[curMonth]+' 6~말일',MONTHS[next.m]+' 1~5일','총 시간','적용시급','기본급','주휴수당','지급액']
+    ['직원',MONTHS[curMonth]+' 6~말일',MONTHS[next.m]+' 1~5일','총 시간','적용시급','기존 급여','주휴 포함 급여','차액(추가 주휴수당)','산정 상태']
   ];
-  let grand=0;
+  let grand=0,originalTotal=0;
+  const weekly=[['직원','주 시작일','주휴 귀속일','실근무시간(주)','산정 주 평균시간','유급 주휴시간','추가 주휴수당','산정 상태']];
   roster.forEach(w=>{
-    const ph=getPeriodHours(w.id);
-    const wage=parseFloat(w.wage)||baseWage;
-    const basic=Math.round(ph.total*wage);
-    const allowance=w.allowance?calcAllowance(ph.total,wage,ph.periodDays):0;
-    grand+=basic+allowance;
-    pd.push([w.name,Math.round(ph.h1*10)/10,Math.round(ph.h2*10)/10,Math.round(ph.total*10)/10,wage,basic,allowance,basic+allowance]);
+    const {ph,wage,basic,sum,allowance,status,weeks}=employeePay(w,curYear,curMonth);
+    grand+=sum;originalTotal+=basic;
+    pd.push([w.name,Math.round(ph.h1*10)/10,Math.round(ph.h2*10)/10,Math.round(ph.total*10)/10,wage,basic,sum,allowance,status]);
+    weeks.forEach(r=>weekly.push([w.name,payDateKey(r.start),r.key,r.current.hours,['estimate','contract'].includes(r.mode)?r.avg:'',r.paid,r.amount,r.status]));
   });
   pd.push([]);
-  pd.push(['총 지급액 합계','','','','','','',grand]);
+  pd.push(['전체 예상 합계','','','','',originalTotal,grand,grand-originalTotal]);
   const pws=XLSX.utils.aoa_to_sheet(pd);
-  pws['!cols']=[{wch:10},{wch:13},{wch:13},{wch:10},{wch:11},{wch:13},{wch:13},{wch:14}];
-  pws['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}},{s:{r:2,c:0},e:{r:2,c:7}}];
+  pws['!cols']=[10,13,13,10,11,15,18,22,36].map(wch=>({wch}));
+  pws['!merges']=[0,1,2].map(r=>({s:{r,c:0},e:{r,c:8}}));
   XLSX.utils.book_append_sheet(wb,pws,'임금계산서');
+  const weekSheet=XLSX.utils.aoa_to_sheet(weekly);weekSheet['!cols']=[12,13,13,18,19,16,16,35].map(wch=>({wch}));
+  XLSX.utils.book_append_sheet(wb,weekSheet,'주휴 주별내역');
 
   XLSX.writeFile(wb,'CafeDennis_'+monthLabel.replace(' ','')+'.xlsx');
 }
@@ -1523,6 +1688,12 @@ function importBackup(input){
 // 데이터가 입력된 정산월 목록 (오름차순)
 function getFilledPeriods(){
   const set={};
+  const addHolidayPeriod=t=>{
+    const dt=new Date(t),first=new Date(Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth()-(dt.getUTCDate()<6?1:0),1));
+    const y=first.getUTCFullYear(),m=first.getUTCMonth();set[getMonthKey(y,m)]={y,m};
+  };
+  const enabled=new Map(roster.filter(w=>w.allowance).map(w=>[w.id,w]));
+  for(const w of enabled.values())Object.keys(w.holidayChecks||{}).forEach(key=>addHolidayPeriod(Date.parse(key+'T00:00:00Z')));
   Object.keys(monthData).forEach(key=>{
     const parts=key.split('-');
     const y=parseInt(parts[0],10),m=parseInt(parts[1],10);
@@ -1532,6 +1703,11 @@ function getFilledPeriods(){
       (byWorker[wid]||[]).forEach((cell,idx)=>{
         if(cell&&cell.shift&&String(cell.shift).trim()!==''){
           if(idx+1>=6)has6=true;else has1=true;
+          const w=enabled.get(wid);
+          if(w){
+            const t=Date.UTC(y,m,idx+1),ahead=(payDow(w)-new Date(t).getUTCDay()+7)%7;
+            addHolidayPeriod(t+ahead*PAY_DAY);
+          }
         }
       });
     });
@@ -1547,21 +1723,7 @@ function getFilledPeriods(){
 }
 
 function periodStats(y,m){
-  const savedY=curYear,savedM=curMonth;
-  curYear=y;curMonth=m;
-  const rows=getPeriodRows(y,m);
-  const list=roster.map(w=>{
-    const ph=getPeriodHours(w.id);
-    const baseWage=parseFloat(document.getElementById('base-wage').value)||10320;
-    const wage=parseFloat(w.wage)||baseWage;
-    const basic=Math.round(ph.total*wage);
-    const allowance=w.allowance?calcAllowance(ph.total,wage,ph.periodDays):0;
-    let days=0;
-    rows.forEach(r=>{if(!isNaN(parseShift(getShiftArr(r.srcY,r.srcM,w.id)[r.srcIdx].shift)))days++});
-    return {w,ph,wage,basic,allowance,sum:basic+allowance,days};
-  });
-  curYear=savedY;curMonth=savedM;
-  return {rows,list};
+  return {rows:getPeriodRows(y,m),list:roster.map(w=>employeePay(w,y,m))};
 }
 
 function renderBackupSummary(){
@@ -1576,7 +1738,7 @@ function renderBackupSummary(){
   WEEK_DAYS.forEach(d=>assigned+=weekAssign[d.k].length);
   let html='<h3>현재 보관 중인 데이터</h3>'+
     '<div class="line"><span>등록된 근무자</span><span>'+roster.length+'명</span></div>'+
-    '<div class="line"><span>기록이 있는 정산월</span><span>'+periods.length+'개월</span></div>'+
+    '<div class="line"><span>근무·주휴 내역이 있는 정산월</span><span>'+periods.length+'개월</span></div>'+
     '<div class="line"><span>주간 배치 항목</span><span>'+assigned+'건</span></div>';
   if(periods.length){
     const labels=periods.map(p=>p.y+'년 '+MONTHS[p.m]).join(', ');
@@ -1593,24 +1755,24 @@ function exportAllExcel(){
   if(!periods.length){bkMsg('❌ 저장할 근무 기록이 없어요. 먼저 근무시간을 입력해 주세요.',true);return}
   try{
     const wb=XLSX.utils.book_new();
-    const baseWage=parseFloat(document.getElementById('base-wage').value)||10320;
+    const baseWage=Number(document.getElementById('base-wage').value)||0;
 
     // 요약 시트
     const sum=[['Cafe Dennis 전체 근무·임금 요약'],
       ['생성일: '+new Date().toLocaleString('ko-KR')+' / 기본시급: '+fmt(baseWage)+'원'],[],
-      ['정산월','정산기간','직원','근무일수','총 시간','적용시급','기본급','주휴수당','지급액']];
+      ['정산월','정산기간','직원','근무일수','총 시간','적용시급','기존 급여','주휴 포함 급여','차액(추가 주휴수당)','산정 상태']];
     periods.forEach(p=>{
       const next=getNextMonth(p.y,p.m);
       const label=p.y+'년 '+MONTHS[p.m];
       const period=(p.m+1)+'/6 ~ '+(next.m+1)+'/5';
       const st=periodStats(p.y,p.m);
       st.list.forEach(x=>{
-        sum.push([label,period,x.w.name,x.days,Math.round(x.ph.total*10)/10,x.wage,x.basic,x.allowance,x.sum]);
+        sum.push([label,period,x.w.name,x.days,Math.round(x.ph.total*10)/10,x.wage,x.basic,x.sum,x.allowance,x.status]);
       });
     });
     const sws=XLSX.utils.aoa_to_sheet(sum);
-    sws['!cols']=[{wch:12},{wch:14},{wch:10},{wch:9},{wch:9},{wch:10},{wch:12},{wch:12},{wch:13}];
-    sws['!merges']=[{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+    sws['!cols']=[12,14,10,9,9,10,15,18,22,36].map(wch=>({wch}));
+    sws['!merges']=[0,1].map(r=>({s:{r,c:0},e:{r,c:9}}));
     XLSX.utils.book_append_sheet(wb,sws,'요약');
 
     // 월별 상세 시트
@@ -1638,8 +1800,8 @@ function exportAllExcel(){
       foot.push('');
       sd.push(foot);
       sd.push([]);
-      sd.push(['직원','총 시간','적용시급','기본급','주휴수당','지급액']);
-      st.list.forEach(x=>sd.push([x.w.name,Math.round(x.ph.total*10)/10,x.wage,x.basic,x.allowance,x.sum]));
+      sd.push(['직원','총 시간','적용시급','기존 급여','주휴 포함 급여','차액(추가 주휴수당)','산정 상태']);
+      st.list.forEach(x=>sd.push([x.w.name,Math.round(x.ph.total*10)/10,x.wage,x.basic,x.sum,x.allowance,x.status]));
       const ws=XLSX.utils.aoa_to_sheet(sd);
       const cols=[{wch:8},{wch:5}];
       roster.forEach(()=>{cols.push({wch:12});cols.push({wch:7})});
@@ -1668,7 +1830,7 @@ function exportAllExcel(){
 function printAllData(){
   if(!roster.length){bkMsg('❌ 근무자를 먼저 추가해 주세요.',true);return}
   const periods=getFilledPeriods();
-  const baseWage=parseFloat(document.getElementById('base-wage').value)||10320;
+  const baseWage=Number(document.getElementById('base-wage').value)||0;
   let html='<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>Cafe Dennis 전체 데이터</title>'+
     '<style>@page{size:A4 portrait;margin:14mm 12mm;}*{box-sizing:border-box;margin:0;padding:0;'+
     '-webkit-print-color-adjust:exact;print-color-adjust:exact;}'+
@@ -1740,14 +1902,14 @@ function printAllData(){
       st.list.forEach(x=>html+='<td>'+x.days+'일</td><td>'+(Math.round(x.ph.total*10)/10)+'</td>');
       html+='<td></td></tr></tfoot></table>';
 
-      html+='<table><thead><tr><th>직원</th><th>총 시간</th><th>적용시급</th><th>기본급</th><th>주휴수당</th><th>지급액</th></tr></thead><tbody>';
+      html+='<table><thead><tr><th>직원</th><th>총 시간</th><th>적용시급</th><th>기존 급여</th><th>주휴 포함 급여</th><th>차액(추가 주휴수당)</th><th>산정 상태</th></tr></thead><tbody>';
       let grand=0;
       st.list.forEach(x=>{
         grand+=x.sum;
         html+='<tr><td class="left">'+esc(x.w.name)+'</td><td>'+(Math.round(x.ph.total*10)/10)+'h</td><td>'+fmt(x.wage)+
-          '</td><td>'+fmt(x.basic)+'</td><td>'+(x.allowance?fmt(x.allowance):'—')+'</td><td>'+fmt(x.sum)+'원</td></tr>';
+          '</td><td>'+fmt(x.basic)+'원</td><td>'+fmt(x.sum)+'원</td><td>'+(x.allowance?'+':'')+fmt(x.allowance)+'원</td><td>'+esc(x.status)+'</td></tr>';
       });
-      html+='</tbody></table><div class="total">총 지급액 '+fmt(grand)+'원</div></section>';
+      html+='</tbody></table><div class="total">주휴 포함 예상 급여 합계 '+fmt(grand)+'원</div></section>';
       idx++;
     });
   }
@@ -1785,7 +1947,8 @@ function setSync(txt,cls){
 }
 function isEditing(){
   const a=document.activeElement;
-  return document.getElementById('date-editor').open||(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'));
+  return document.getElementById('date-editor').open||document.getElementById('holiday-editor').open||
+    (a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'));
 }
 function stateSignature(){
   return JSON.stringify({r:roster,w:weekAssign,ws:weekStart,h:hoursPerDay,
@@ -1799,6 +1962,15 @@ function validateState(d){
   d.roster.forEach(w=>{
     if(!w||!/^w[\w-]+$/.test(w.id)||ids.has(w.id)||typeof w.name!=='string'||!/^#[0-9a-f]{6}$/i.test(w.color))fail();
     if(w.wage!=null&&w.wage!==''&&(!Number.isFinite(Number(w.wage))||Number(w.wage)<0))fail();
+    if(w.holidayDay!=null&&(!Number.isInteger(w.holidayDay)||w.holidayDay<0||w.holidayDay>6))fail();
+    if(w.holidayChecks!=null){
+      if(typeof w.holidayChecks!=='object'||Array.isArray(w.holidayChecks))fail();
+      for(const [key,review] of Object.entries(w.holidayChecks)){
+        if(!/^\d{4}-\d\d-\d\d$/.test(key))fail();
+        const t=Date.parse(key+'T00:00:00Z');
+        if(!Number.isFinite(t)||payDateKey(t)!==key||new Date(t).getUTCDay()!==payDow(w)||!validPayReview(review))fail();
+      }
+    }
     ids.add(w.id);
   });
   const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
